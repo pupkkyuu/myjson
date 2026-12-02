@@ -18,7 +18,6 @@ func (e *DiffEditor) View(c *ui.Context) {
 		pane.Invalidate = e.Invalidate
 		pane.Update(c)
 	}
-	e.syncVersions()
 	if !e.comparing && c.Shortcut(ui.Cmd|ui.Shift, ui.KeyF) {
 		e.Format()
 	}
@@ -35,31 +34,29 @@ func (e *DiffEditor) View(c *ui.Context) {
 
 	view := ui.Row(c.Key("diff-editor")).Fill().MinWidth(0)
 	view.Children(func() {
+		if e.comparing {
+			e.preview.Theme = e.left.Theme
+			e.preview.Wrap = e.WrapEnabled()
+			if focus {
+				e.preview.Focus()
+			}
+			mygoeditor.DiffView(c.Key("preview"), &e.preview).Fill().MinWidth(0).MinHeight(0).
+				Radius(0, 0, 13, 13).Clip().Label(locales.DiffPreviewLabel())
+			return
+		}
 		renderPane := func(i int) func() {
 			return func() {
 				column := ui.Column(c.Key(i)).Fill().MinWidth(0)
 				column.Children(func() { panes[i].Render(c) })
-				if !e.comparing && column.FocusWithin() {
+				if column.FocusWithin() {
 					e.activeSide = i
 				}
 			}
 		}
-		e.inputSplitView(c.Key("inputs"), renderPane(0), renderPane(1)).Hidden(e.comparing)
-		if !e.comparing && focus {
+		e.inputSplitView(c.Key("inputs"), renderPane(0), renderPane(1))
+		if focus {
 			panes[focusSide].Focus()
 			e.activeSide = focusSide
-		}
-		if e.comparing {
-			e.preview.Theme = e.left.Theme
-			e.preview.Wrap = e.WrapEnabled()
-			preview := mygoeditor.DiffView(c.Key("preview"), &e.preview).Fill().MinHeight(0).
-				Radius(0, 0, 13, 13).Clip().Focusable().FocusRing(false).Label(locales.DiffPreviewLabel())
-			if focus {
-				preview.Focus()
-			}
-			if preview.FocusWithin() && !preview.Focused() {
-				e.activeSide = int(e.preview.ActiveSide())
-			}
 		}
 	})
 	component.Toasts(c, component.ToastOptions{Bottom: true}).

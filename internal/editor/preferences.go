@@ -11,6 +11,7 @@ type Preferences struct {
 	IndentGuides bool
 	ActiveLine   bool
 	AutoClose    bool
+	ShowJSONPath bool
 	DiffLayout   mygoeditor.DiffLayout
 	DiffInline   mygoeditor.DiffInline
 }
@@ -18,7 +19,7 @@ type Preferences struct {
 func DefaultPreferences() Preferences {
 	return Preferences{
 		FontSize: 13, LineHeight: 1.5, TabSize: 2,
-		Whitespace: mygoeditor.WhitespaceSelection, IndentGuides: true, AutoClose: true,
+		Whitespace: mygoeditor.WhitespaceSelection, IndentGuides: true, AutoClose: true, ShowJSONPath: true,
 		DiffLayout: mygoeditor.DiffSplit, DiffInline: mygoeditor.DiffInlineChar,
 	}
 }

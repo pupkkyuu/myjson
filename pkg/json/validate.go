@@ -23,15 +23,19 @@ func Validate(source string) []Diagnostic {
 // ValidateBytes 返回首个语法错误；输入有效或仅含 JSON 空白时返回 nil。
 // 校验期间只读取 source，不复制或修改其内容。
 func ValidateBytes(source []byte) []Diagnostic {
-	if len(bytes.Trim(source, " \t\r\n")) == 0 {
+	if len(bytes.Trim(source, jsonWhitespace)) == 0 {
 		return nil
 	}
 	decoder := jsontext.NewDecoder(bytes.NewBuffer(source))
 	if _, err := decoder.ReadValue(); err != nil {
 		return diagnosticsForError(source, err)
 	}
-	// Decoder accepts a stream of values; an editor document must contain one.
-	tail := bytes.TrimLeft(source[int(decoder.InputOffset()):], " \t\r\n")
+	return diagnosticsAfterValue(source, int(decoder.InputOffset()))
+}
+
+// Decoder accepts a stream of values; an editor document must contain one.
+func diagnosticsAfterValue(source []byte, end int) []Diagnostic {
+	tail := bytes.TrimLeft(source[end:], jsonWhitespace)
 	if len(tail) != 0 {
 		return diagnosticsForError(source, &jsontext.SyntacticError{
 			ByteOffset: int64(len(source) - len(tail)),

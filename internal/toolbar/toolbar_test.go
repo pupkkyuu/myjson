@@ -21,7 +21,7 @@ func TestActionAvailabilityByEditorMode(t *testing.T) {
 		{"不可复制", Options{Kind: FormatEditor}, nil, []Action{CopyAll}},
 		{"双侧输入", Options{Kind: DiffEditor, CopyEnabled: true}, []Action{ToggleComparison}, []Action{CopyAll}},
 		{"无差异预览", Options{Kind: DiffEditor, Comparing: true}, []Action{PreviousDifference, NextDifference, ToggleComparison}, []Action{PreviousDifference, NextDifference, Format, Compact, Escape, Unescape, SortFields, CopyAll}},
-		{"有差异预览", Options{Kind: DiffEditor, Comparing: true, DifferenceCount: 2}, []Action{PreviousDifference, NextDifference, ToggleComparison}, []Action{Format, Compact, Escape, Unescape, SortFields, CopyAll}},
+		{"有差异预览", Options{Kind: DiffEditor, Comparing: true, HasDifferences: true}, []Action{PreviousDifference, NextDifference, ToggleComparison}, []Action{Format, Compact, Escape, Unescape, SortFields, CopyAll}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var actions []Action

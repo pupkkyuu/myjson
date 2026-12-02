@@ -6,23 +6,24 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"myjson/internal/component"
-	"myjson/internal/editor"
 	"myjson/internal/locales"
 )
 
 // transform 异步处理当前文档快照，并在完成后通知界面刷新。
 func (e *FormatEditor) transform(transform func(string) (string, error), policy OutputPolicy) {
-	if e.Loading() {
+	if e.Loading() || e.Filtering() {
 		return
 	}
 	snapshot := e.Buffer.Snapshot()
+	indexPaths := e.showJSONPath
+	reusePath := e.version == snapshot.Version() && e.path.checked
 	results := make(chan transformResult, 1)
 	wake := e.Invalidate
 	e.pendingTransform = results
 	e.transformPolling = wake == nil
 
 	go func() {
-		prepared, err := PrepareTransform(snapshot, transform, policy)
+		prepared, err := prepareTransform(snapshot, transform, policy, indexPaths, reusePath)
 		results <- transformResult{PreparedTransform: prepared, err: err}
 
 		if wake != nil {
@@ -40,10 +41,7 @@ func (e *FormatEditor) refreshTransform(c *ui.Context) {
 		c.Invalidate()
 		if r.Version == e.Buffer.Version() {
 			if r.err != nil {
-				e.diagnosticsInitialized = true
-				e.version = r.Version
-				e.deadline = time.Time{}
-				e.SetDiagnostics(r.Version, editor.Diagnostics(r.Diagnostics))
+				e.ApplyDiagnostics(r.Version, r.Diagnostics)
 				message := r.err.Error()
 				if len(r.Diagnostics) != 0 {
 					d := r.Diagnostics[0]
@@ -73,9 +71,9 @@ func (e *FormatEditor) ApplyTransform(result PreparedTransform) bool {
 		e.Select(0, 0)
 		e.ScrollTo(0)
 	}
-	e.diagnosticsInitialized = true
-	e.version = e.Buffer.Version()
-	e.deadline = time.Time{}
-	e.SetDiagnostics(e.version, editor.Diagnostics(result.Diagnostics))
+	e.ApplyDiagnostics(e.Buffer.Version(), result.Diagnostics)
+	if result.path.checked && e.showJSONPath {
+		e.path = result.path
+	}
 	return true
 }

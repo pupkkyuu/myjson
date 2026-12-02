@@ -56,7 +56,7 @@ func TestWhitespaceTransformPoliciesMatch(t *testing.T) {
 			} {
 				t.Run(input.name, func(t *testing.T) {
 					// 缓冲区内部使用 LF；转换库继续负责实际转义和严格 JSON 语义。
-					source := strings.ReplaceAll(input.source, "\r\n", "\n")
+					source := strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(input.source)
 					want := source
 					var err error
 					if !action.skipBlank || !json.IsBlank(source) {
@@ -80,12 +80,12 @@ func TestWhitespaceTransformPoliciesMatch(t *testing.T) {
 						if want == source && (pane.Buffer.Version() != 0 || pane.Buffer.CanUndo() || pane.Cursor() != min(2, len(source))) {
 							t.Fatal("跳过或失败的变换不应修改版本、撤销历史和位置")
 						}
-						ending := "\n"
-						if strings.Contains(input.source, "\r\n") {
-							ending = "\r\n"
+						if want != source && !pane.Buffer.Undo() {
+							t.Fatal("变换应可以撤销")
 						}
-						if pane.Buffer.LineEnding() != ending {
-							t.Fatal("变换不应改变缓冲区的换行保存偏好")
+						var written strings.Builder
+						if _, err := pane.Buffer.WriteTo(&written); err != nil || written.String() != input.source {
+							t.Fatalf("原有行尾应可以写回：%q，期望 %q，错误 %v", written.String(), input.source, err)
 						}
 					}
 					if paired.right.Buffer.String() != wantRight {

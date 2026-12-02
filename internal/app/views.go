@@ -36,12 +36,15 @@ func (app *Application) toolbar(c *ui.Context) {
 		switch e := active.(type) {
 		case *format.FormatEditor:
 			options.Kind = toolbar.FormatEditor
+			if e.Filtering() {
+				options.DisabledActions = []toolbar.Action{
+					toolbar.Format, toolbar.Compact, toolbar.Escape, toolbar.Unescape, toolbar.SortFields, toolbar.Clear,
+				}
+			}
 		case *diff.DiffEditor:
 			options.Kind = toolbar.DiffEditor
 			options.Comparing = e.Comparing()
-			if options.Comparing {
-				options.DifferenceCount = e.DifferenceCount()
-			}
+			options.HasDifferences = options.Comparing && e.HasDifferences()
 		}
 	}
 	if active == nil {

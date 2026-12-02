@@ -254,6 +254,37 @@
   "@findInSelection": {
     "description": "在选区中查找。"
   },
+  "findJSONPath": "使用 JSONPath",
+  "@findJSONPath": {
+    "description": "切换 JSONPath 查找模式。"
+  },
+  "findJSONPathSearching": "正在查找…",
+  "@findJSONPathSearching": {
+    "description": "正在执行 JSONPath 查询。"
+  },
+  "findJSONPathInvalidDocument": "JSON 无效",
+  "@findJSONPathInvalidDocument": {
+    "description": "当前文档不能用于 JSONPath 查询。"
+  },
+  "findJSONPathInvalidQuery": "JSONPath 无效",
+  "@findJSONPathInvalidQuery": {
+    "description": "JSONPath 表达式无法执行。"
+  },
+  "findJSONPathNoResults": "无匹配",
+  "@findJSONPathNoResults": {
+    "description": "JSONPath 查询没有匹配值。"
+  },
+  "findJSONPathMatches": "{count} 项匹配",
+  "@findJSONPathMatches": {
+    "description": "JSONPath 查询的匹配值总数。",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "findJSONPathResult": "JSONPath 筛选结果",
+  "@findJSONPathResult": {
+    "description": "只读 JSONPath 结果编辑器的标签。"
+  },
   "findPrevious": "上一个匹配",
   "@findPrevious": {
     "description": "上一个查找匹配项。"
@@ -462,6 +493,14 @@
   "editorAutoCloseDescription": "输入左括号或引号时自动补齐另一半。",
   "@editorAutoCloseDescription": {
     "description": "输入左括号或引号时自动补齐另一半。"
+  },
+  "editorShowJSONPath": "显示 JSONPath",
+  "@editorShowJSONPath": {
+    "description": "显示 JSONPath 的设置开关。"
+  },
+  "editorShowJSONPathDescription": "格式化标签页中的文档为有效 JSON 时，在编辑区右下角显示光标位置的路径。",
+  "@editorShowJSONPathDescription": {
+    "description": "显示 JSONPath 的设置说明。"
   },
   "diffLayout": "对比布局",
   "@diffLayout": {

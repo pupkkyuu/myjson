@@ -7,7 +7,6 @@ import (
 	mygoeditor "github.com/egoist/mygo/ui/editor"
 
 	"myjson/internal/component"
-	"myjson/internal/editor"
 	"myjson/internal/editor/format"
 	"myjson/internal/locales"
 )
@@ -68,7 +67,7 @@ func (e *DiffEditor) refreshTransform(c *ui.Context) {
 			if r.err == nil {
 				continue
 			}
-			panes[i].SetDiagnostics(r.Version, editor.Diagnostics(r.Diagnostics))
+			panes[i].ApplyDiagnostics(r.Version, r.Diagnostics)
 			message := r.err.Error()
 			if len(r.Diagnostics) != 0 {
 				d := r.Diagnostics[0]
