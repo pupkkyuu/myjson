@@ -53,8 +53,8 @@ func toolGroups(options Options) [][]tool {
 		if options.Comparing {
 			label, icon = locales.EditJSON(), icons.Pencil()
 			comparison = append(comparison,
-				tool{PreviousDifference, icons.ArrowUp(), locales.PreviousDifference(), options.DifferenceCount == 0},
-				tool{NextDifference, icons.ArrowDown(), locales.NextDifference(), options.DifferenceCount == 0},
+				tool{PreviousDifference, icons.ArrowUp(), locales.PreviousDifference(), !options.HasDifferences},
+				tool{NextDifference, icons.ArrowDown(), locales.NextDifference(), !options.HasDifferences},
 			)
 		}
 		comparison = append(comparison, tool{ToggleComparison, icon, label, false})

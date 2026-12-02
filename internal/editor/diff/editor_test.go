@@ -3,6 +3,7 @@ package diff
 import (
 	"fmt"
 	"math"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -389,37 +390,44 @@ func TestLoadingAndPreviewRejectTransforms(t *testing.T) {
 }
 
 func TestDifferenceNavigationWrapsAndTracksEdits(t *testing.T) {
-	left := "a\n" + strings.Repeat("same\n", 20) + "b\n"
-	right := "A\n" + strings.Repeat("same\n", 20) + "B\n"
+	left := "same\na\n" + strings.Repeat("same\n", 20) + "b\n"
+	right := "same\nA\n" + strings.Repeat("same\n", 20) + "B\n"
 	e := NewDiffEditor("editor-1", left, right)
 	tt, _ := mountDiff(e)
-	e.NextDifference()
-	if e.currentHunk != -1 {
-		t.Fatal("输入模式不应导航差异")
-	}
 	e.ToggleComparison()
 	tt.Frame()
-	count := e.DifferenceCount()
-	if count < 2 {
-		t.Fatalf("测试文档应包含多个独立差异，得到 %d", count)
+	if count := len(e.preview.Hunks()); count != 2 {
+		t.Fatalf("测试文档应包含两个独立差异，得到 %d", count)
 	}
+	mods, key := ui.Alt, ui.KeyF5
+	if runtime.GOOS == "darwin" {
+		mods, key = ui.Super, ui.KeyF8
+	}
+	assertHunk := func(want int) {
+		t.Helper()
+		if got, inside := e.preview.CurrentHunk(); got != want || !inside {
+			t.Fatalf("应跳到差异 %d，得到 %d，在差异内 %v", want, got, inside)
+		}
+	}
+	tt.Key(mods, key)
+	assertHunk(0)
 	e.PreviousDifference()
-	if e.currentHunk != count-1 {
-		t.Fatal("首次向前导航应选中最后一个差异")
-	}
+	tt.Frame()
+	assertHunk(1)
+	tt.Key(mods, key)
+	assertHunk(0)
 	e.NextDifference()
-	if e.currentHunk != 0 {
-		t.Fatal("末尾差异应循环到首个差异")
-	}
-	e.NextDifference()
-	if e.currentHunk != 1 {
-		t.Fatal("未选中下一个差异")
-	}
+	tt.Frame()
+	assertHunk(1)
+	tt.Key(mods|ui.Shift, key)
+	assertHunk(0)
+
 	e.right.Buffer.Set(left)
 	tt.Frame()
+	cursor := e.preview.Cursor()
 	e.NextDifference()
-	if e.DifferenceCount() != 0 || e.currentHunk != -1 {
-		t.Fatal("编辑后应重新计算差异并重置导航位置")
+	if e.HasDifferences() || e.preview.Cursor() != cursor {
+		t.Fatal("编辑后没有差异时，导航不应移动光标")
 	}
 }
 
@@ -523,7 +531,7 @@ func TestUnescapeNormalizesLineEndingsBeforeDiagnostics(t *testing.T) {
 	}{
 		{"混合换行和 Unicode", "{\r\n\n\r\n\"中文🙂\":?}", "{\n\n\n\"中文🙂\":?}"},
 		{"保留字面转义", `{"a":"\r\n"}`, `{"a":"\r\n"}`},
-		{"保留独立回车", "{\r\"a\":?}", "{\r\"a\":?}"},
+		{"独立回车规范化", "{\r\"a\":?}", "{\n\"a\":?}"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			source, err := json.Escape(tc.decoded)
@@ -534,6 +542,10 @@ func TestUnescapeNormalizesLineEndingsBeforeDiagnostics(t *testing.T) {
 			for side, pane := range []*format.FormatEditor{single, paired.left, paired.right} {
 				if got := pane.Buffer.String(); got != tc.want {
 					t.Fatalf("第 %d 侧去转义结果 = %q，期望 %q", side, got, tc.want)
+				}
+				var written strings.Builder
+				if _, err := pane.Buffer.WriteTo(&written); err != nil || written.String() != tc.decoded {
+					t.Fatalf("第 %d 侧写回 = %q，期望 %q，错误 %v", side, written.String(), tc.decoded, err)
 				}
 				diagnostics := pane.Diagnostics()
 				if start := strings.IndexByte(tc.want, '?'); start >= 0 {

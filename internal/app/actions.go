@@ -107,6 +107,7 @@ func (app *Application) createDiffEditor(invalidate func()) {
 }
 
 func (app *Application) applyToolbarAction(c *ui.Context, active editor.Editor, action toolbar.Action) {
+	comparison, canCompare := active.(editor.ComparisonEditor)
 	switch action {
 	case toolbar.Format:
 		active.Format()
@@ -130,16 +131,17 @@ func (app *Application) applyToolbarAction(c *ui.Context, active editor.Editor, 
 		active.CopyAll(c.WriteClipboard)
 	case toolbar.Clear:
 		active.Clear()
-	case toolbar.ToggleComparison, toolbar.PreviousDifference, toolbar.NextDifference:
-		if comparison, ok := active.(editor.ComparisonEditor); ok {
-			switch action {
-			case toolbar.ToggleComparison:
-				comparison.ToggleComparison()
-			case toolbar.PreviousDifference:
-				comparison.PreviousDifference()
-			default:
-				comparison.NextDifference()
-			}
+	case toolbar.ToggleComparison:
+		if canCompare {
+			comparison.ToggleComparison()
+		}
+	case toolbar.PreviousDifference:
+		if canCompare {
+			comparison.PreviousDifference()
+		}
+	case toolbar.NextDifference:
+		if canCompare {
+			comparison.NextDifference()
 		}
 	}
 	c.Invalidate()

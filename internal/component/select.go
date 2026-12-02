@@ -31,16 +31,18 @@ func Select[T comparable](c *ui.Context, value *T, choices []Choice[T], fallback
 		panel.Padding(t.Space(1)).Radius(t.Radius*1.5).
 			Background(t.Background).Border(1, t.Border).
 			Shadow(0, t.Space(1), t.Space(4), 0, ui.RGBA(0, 0, 0, .14))
-		for _, option := range choices {
-			item := selectBox.Item(option.Value).Label(option.Label).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).
-				Background(ui.Transparent).TextColor(t.Text)
-			if option.Value == *value {
-				item.Background(t.Text.Alpha(.1))
-			} else if item.Hovered() || item.Highlighted() {
-				item.Background(t.Text.Alpha(.04))
+		ui.Scroll(c).Shrink(1).MinHeight(0).Children(func() {
+			for _, option := range choices {
+				item := selectBox.Item(option.Value).Label(option.Label).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).
+					Background(ui.Transparent).TextColor(t.Text)
+				if option.Value == *value {
+					item.Background(t.Text.Alpha(.1))
+				} else if item.Hovered() || item.Highlighted() {
+					item.Background(t.Text.Alpha(.04))
+				}
+				item.Children(func() { ui.Text(c, option.Label) })
 			}
-			item.Children(func() { ui.Text(c, option.Label) })
-		}
+		})
 	})
 	return selectBox.Trigger
 }

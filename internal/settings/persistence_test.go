@@ -66,7 +66,7 @@ func TestSavedSettingsUseGoFieldNames(t *testing.T) {
 	if err := json.Unmarshal(root["Preferences"], &preferences); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := slices.Sorted(maps.Keys(preferences)), []string{"ActiveLine", "AutoClose", "DefaultWrap", "DiffInline", "DiffLayout", "FontSize", "IndentGuides", "LineHeight", "TabSize", "Whitespace"}; !slices.Equal(got, want) {
+	if got, want := slices.Sorted(maps.Keys(preferences)), []string{"ActiveLine", "AutoClose", "DefaultWrap", "DiffInline", "DiffLayout", "FontSize", "IndentGuides", "LineHeight", "ShowJSONPath", "TabSize", "Whitespace"}; !slices.Equal(got, want) {
 		t.Fatalf("编辑器偏好字段 = %v，期望 %v", got, want)
 	}
 }

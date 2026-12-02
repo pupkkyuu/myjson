@@ -20,7 +20,7 @@ type Options struct {
 	Loading         bool
 	ShowLoading     bool
 	Comparing       bool
-	DifferenceCount int
+	HasDifferences  bool
 	DisabledActions []Action
 }
 

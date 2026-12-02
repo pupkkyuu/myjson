@@ -973,6 +973,104 @@ func (msgs Messages) FindInSelection() string {
 	return Catalog.Format(msgs.locale, "findInSelection", nil)
 }
 
+// FindJSONPath says "使用 JSONPath"
+// in the language the app shows.
+//
+// 切换 JSONPath 查找模式。
+func FindJSONPath() string { return In(i18n.Locale()).FindJSONPath() }
+
+// FindJSONPath says "使用 JSONPath"
+// in the language of msgs.
+//
+// 切换 JSONPath 查找模式。
+func (msgs Messages) FindJSONPath() string {
+	return Catalog.Format(msgs.locale, "findJSONPath", nil)
+}
+
+// FindJSONPathSearching says "正在查找…"
+// in the language the app shows.
+//
+// 正在执行 JSONPath 查询。
+func FindJSONPathSearching() string { return In(i18n.Locale()).FindJSONPathSearching() }
+
+// FindJSONPathSearching says "正在查找…"
+// in the language of msgs.
+//
+// 正在执行 JSONPath 查询。
+func (msgs Messages) FindJSONPathSearching() string {
+	return Catalog.Format(msgs.locale, "findJSONPathSearching", nil)
+}
+
+// FindJSONPathInvalidDocument says "JSON 无效"
+// in the language the app shows.
+//
+// 当前文档不能用于 JSONPath 查询。
+func FindJSONPathInvalidDocument() string { return In(i18n.Locale()).FindJSONPathInvalidDocument() }
+
+// FindJSONPathInvalidDocument says "JSON 无效"
+// in the language of msgs.
+//
+// 当前文档不能用于 JSONPath 查询。
+func (msgs Messages) FindJSONPathInvalidDocument() string {
+	return Catalog.Format(msgs.locale, "findJSONPathInvalidDocument", nil)
+}
+
+// FindJSONPathInvalidQuery says "JSONPath 无效"
+// in the language the app shows.
+//
+// JSONPath 表达式无法执行。
+func FindJSONPathInvalidQuery() string { return In(i18n.Locale()).FindJSONPathInvalidQuery() }
+
+// FindJSONPathInvalidQuery says "JSONPath 无效"
+// in the language of msgs.
+//
+// JSONPath 表达式无法执行。
+func (msgs Messages) FindJSONPathInvalidQuery() string {
+	return Catalog.Format(msgs.locale, "findJSONPathInvalidQuery", nil)
+}
+
+// FindJSONPathNoResults says "无匹配"
+// in the language the app shows.
+//
+// JSONPath 查询没有匹配值。
+func FindJSONPathNoResults() string { return In(i18n.Locale()).FindJSONPathNoResults() }
+
+// FindJSONPathNoResults says "无匹配"
+// in the language of msgs.
+//
+// JSONPath 查询没有匹配值。
+func (msgs Messages) FindJSONPathNoResults() string {
+	return Catalog.Format(msgs.locale, "findJSONPathNoResults", nil)
+}
+
+// FindJSONPathMatches says "{count} 项匹配"
+// in the language the app shows.
+//
+// JSONPath 查询的匹配值总数。
+func FindJSONPathMatches(count int) string { return In(i18n.Locale()).FindJSONPathMatches(count) }
+
+// FindJSONPathMatches says "{count} 项匹配"
+// in the language of msgs.
+//
+// JSONPath 查询的匹配值总数。
+func (msgs Messages) FindJSONPathMatches(count int) string {
+	return Catalog.Format(msgs.locale, "findJSONPathMatches", map[string]any{"count": count})
+}
+
+// FindJSONPathResult says "JSONPath 筛选结果"
+// in the language the app shows.
+//
+// 只读 JSONPath 结果编辑器的标签。
+func FindJSONPathResult() string { return In(i18n.Locale()).FindJSONPathResult() }
+
+// FindJSONPathResult says "JSONPath 筛选结果"
+// in the language of msgs.
+//
+// 只读 JSONPath 结果编辑器的标签。
+func (msgs Messages) FindJSONPathResult() string {
+	return Catalog.Format(msgs.locale, "findJSONPathResult", nil)
+}
+
 // FindPrevious says "上一个匹配"
 // in the language the app shows.
 //
@@ -1535,6 +1633,34 @@ func EditorAutoCloseDescription() string { return In(i18n.Locale()).EditorAutoCl
 // 输入左括号或引号时自动补齐另一半。
 func (msgs Messages) EditorAutoCloseDescription() string {
 	return Catalog.Format(msgs.locale, "editorAutoCloseDescription", nil)
+}
+
+// EditorShowJSONPath says "显示 JSONPath"
+// in the language the app shows.
+//
+// 显示 JSONPath 的设置开关。
+func EditorShowJSONPath() string { return In(i18n.Locale()).EditorShowJSONPath() }
+
+// EditorShowJSONPath says "显示 JSONPath"
+// in the language of msgs.
+//
+// 显示 JSONPath 的设置开关。
+func (msgs Messages) EditorShowJSONPath() string {
+	return Catalog.Format(msgs.locale, "editorShowJSONPath", nil)
+}
+
+// EditorShowJSONPathDescription says "格式化标签页中的文档为有效 JSON 时，在编辑区右下角显示光标位置的路径。"
+// in the language the app shows.
+//
+// 显示 JSONPath 的设置说明。
+func EditorShowJSONPathDescription() string { return In(i18n.Locale()).EditorShowJSONPathDescription() }
+
+// EditorShowJSONPathDescription says "格式化标签页中的文档为有效 JSON 时，在编辑区右下角显示光标位置的路径。"
+// in the language of msgs.
+//
+// 显示 JSONPath 的设置说明。
+func (msgs Messages) EditorShowJSONPathDescription() string {
+	return Catalog.Format(msgs.locale, "editorShowJSONPathDescription", nil)
 }
 
 // DiffLayout says "对比布局"

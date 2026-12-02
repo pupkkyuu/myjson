@@ -41,6 +41,7 @@ func editorSettings(c *ui.Context, width float32, p *editor.Preferences) {
 	settingToggle(c, width, locales.EditorIndentGuides(), locales.EditorIndentGuidesDescription(), &p.IndentGuides)
 	settingToggle(c, width, locales.EditorActiveLine(), locales.EditorActiveLineDescription(), &p.ActiveLine)
 	settingToggle(c, width, locales.EditorAutoClose(), locales.EditorAutoCloseDescription(), &p.AutoClose)
+	settingToggle(c, width, locales.EditorShowJSONPath(), locales.EditorShowJSONPathDescription(), &p.ShowJSONPath)
 }
 
 func diffSettings(c *ui.Context, width float32, p *editor.Preferences) {

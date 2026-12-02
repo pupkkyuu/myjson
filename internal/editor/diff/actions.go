@@ -87,8 +87,6 @@ func (e *DiffEditor) Clear() {
 	e.left.Clear()
 	e.right.Clear()
 	e.comparing, e.activeSide = false, 0
-	e.currentHunk = -1
-	e.syncVersions()
 	e.Focus()
 }
 
@@ -99,45 +97,17 @@ func (e *DiffEditor) Focus() {
 func (e *DiffEditor) ToggleComparison() {
 	e.transformCanceled = true
 	e.comparing = !e.comparing
-	e.currentHunk = -1
 	e.Focus()
-}
-
-func (e *DiffEditor) NextDifference() {
-	e.goDifference(1)
 }
 
 func (e *DiffEditor) PreviousDifference() {
-	e.goDifference(-1)
-}
-
-func (e *DiffEditor) syncVersions() {
-	versions := [2]uint64{e.left.Buffer.Version(), e.right.Buffer.Version()}
-	if e.versions != versions {
-		e.versions = versions
-		e.currentHunk = -1
+	if e.comparing && e.preview.Run(mygoeditor.PreviousHunk) {
+		e.Focus()
 	}
 }
 
-func (e *DiffEditor) goDifference(direction int) {
-	if !e.comparing {
-		return
+func (e *DiffEditor) NextDifference() {
+	if e.comparing && e.preview.Run(mygoeditor.NextHunk) {
+		e.Focus()
 	}
-	e.syncVersions()
-	count := e.DifferenceCount()
-	if count == 0 {
-		e.currentHunk = -1
-		return
-	}
-	if e.currentHunk < 0 {
-		if direction > 0 {
-			e.currentHunk = 0
-		} else {
-			e.currentHunk = count - 1
-		}
-	} else {
-		e.currentHunk = (e.currentHunk + direction + count) % count
-	}
-	e.preview.GoToHunk(e.currentHunk)
-	e.Focus()
 }

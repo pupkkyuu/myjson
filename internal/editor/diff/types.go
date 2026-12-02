@@ -22,8 +22,6 @@ type DiffEditor struct {
 	comparing    bool
 	activeSide   int
 	requestFocus bool
-	currentHunk  int
-	versions     [2]uint64
 
 	transformResults  chan [2]diffPreparedTransform
 	transformCanceled bool
@@ -45,12 +43,11 @@ func NewDiffEditor(id string, left, right string, preferences ...editor.Preferen
 		p = preferences[0]
 	}
 	d := &DiffEditor{
-		id:          id,
-		title:       locales.ComparisonTabTitle(strings.TrimPrefix(id, "editor-")),
-		left:        format.NewFormatEditor(id, left, p),
-		right:       format.NewFormatEditor(id, right, p),
-		currentHunk: -1,
-		inputSplit:  50,
+		id:         id,
+		title:      locales.ComparisonTabTitle(strings.TrimPrefix(id, "editor-")),
+		left:       format.NewComparisonInput(id, left, p),
+		right:      format.NewComparisonInput(id, right, p),
+		inputSplit: 50,
 	}
 	d.left.Label, d.right.Label = locales.LeftEditorLabel(), locales.RightEditorLabel()
 	d.left.Placeholder, d.right.Placeholder = locales.LeftEditorPlaceholder(), locales.RightEditorPlaceholder()
@@ -70,7 +67,6 @@ func NewDiffEditor(id string, left, right string, preferences ...editor.Preferen
 			d.right.Bindings = append(d.right.Bindings, binding)
 		}
 	}
-	d.syncVersions()
 	return d
 }
 
@@ -94,4 +90,7 @@ func (e *DiffEditor) Title() string {
 
 func (e *DiffEditor) Comparing() bool { return e.comparing }
 
-func (e *DiffEditor) DifferenceCount() int { return len(e.preview.Hunks()) }
+func (e *DiffEditor) HasDifferences() bool {
+	added, deleted := e.preview.Stats()
+	return added != 0 || deleted != 0
+}
